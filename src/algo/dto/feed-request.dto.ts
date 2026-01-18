@@ -1,6 +1,6 @@
 export type FeedSurface = 'home' | 'discovery' | 'notifications';
 
-export interface FeedContextDto {
+export interface FeedContextDto extends Record<string, unknown> {
   device?: string;
   locale?: string;
   timezone?: string;
