@@ -104,11 +104,11 @@ export class AlgoService {
   private async fetchCandidates(context: AlgoRequestContext): Promise<Candidate[]> {
     const candidates = await this.candidateSources.fetchAll(context);
     if (candidates.length > 0) {
-      return candidates;
+      return this.dedupeCandidates(candidates);
     }
 
     if (this.config.allowFallback) {
-      return this.fallbackCandidates(context);
+      return this.dedupeCandidates(this.fallbackCandidates(context));
     }
 
     return [];
@@ -126,6 +126,21 @@ export class AlgoService {
       acc[candidate.source] = (acc[candidate.source] ?? 0) + 1;
       return acc;
     }, {});
+  }
+
+  private dedupeCandidates(candidates: Candidate[]): Candidate[] {
+    const seen = new Set<string>();
+    const deduped: Candidate[] = [];
+
+    for (const candidate of candidates) {
+      if (!candidate.id || seen.has(candidate.id)) {
+        continue;
+      }
+      seen.add(candidate.id);
+      deduped.push(candidate);
+    }
+
+    return deduped;
   }
 
   private toContext(
