@@ -23,7 +23,11 @@ export class AlgoDataProvider {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
 
-    const response = await fetch(`${this.baseUrl}/internal/algo/candidates`, {
+    const apiBase = this.baseUrl.endsWith('/api')
+      ? this.baseUrl
+      : `${this.baseUrl}/api`;
+
+    const response = await fetch(`${apiBase}/internal/algo/candidates`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
